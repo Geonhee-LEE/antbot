@@ -50,107 +50,84 @@ controller_server:
       xy_goal_tolerance: 0.25
       yaw_goal_tolerance: 0.25
 
-    # MPPI controller for holonomic swerve-drive (chosen over DWB because
-    # MPPI rollout-based optimization handles steering re-alignment delays
-    # and discontinuous mode transitions better than single-sample DWB).
-    # Key swerve tuning: vy tightly limited to prevent crab-walking,
-    # strong PreferForward + PathAngle critics to keep body heading
-    # aligned with travel direction, TwirlingCritic to suppress spinning.
+    # swerve_mppi: self-contained MPPI controller (log-MPPI NLN sampling +
+    # swerve steering-rate model + DRA-MPPI risk + PA-MPPI smoothness/progress).
+    # Independent of nav2_mppi_controller. See src/antbot/swerve_mppi/README.md.
     FollowPath:
-      plugin: "nav2_mppi_controller::MPPIController"
-      time_steps: 56
+      plugin: "swerve_mppi_controller::SwerveMPPIController"
+      time_steps: 40
       model_dt: 0.05
       batch_size: 2000
+      iteration_count: 1
+      temperature: 0.2
+      # velocity limits (holonomic swerve; vy tightly limited, steer is +/-60deg)
+      vx_max: 1.0
+      vx_min: -0.5
+      vy_max: 0.1
+      wz_max: 1.5
       vx_std: 0.5
       vy_std: 0.05
       wz_std: 0.5
-      vx_max: 1.0
-      vx_min: -0.5
-      # Steering limit is ±60deg, so pure crab motion is impossible.
-      # Nearly disable vy — direction changes must use rotation (wz).
-      vy_max: 0.1
-      wz_max: 1.5
-      iteration_count: 1
+      # [1] log-MPPI NLN sampling
+      use_nln: true
+      ln_sigma: 0.6
+      # 4WIDS steering model / limits (from antbot_swerve_controller)
+      module_x_offsets: [0.265, 0.265, -0.265, -0.265]
+      module_y_offsets: [0.256, -0.256, 0.256, -0.256]
+      wheel_radius: 0.103
+      steering_angle_max: 0.959        # +/-54.9 deg
+      steering_rate_max: 5.0
+      wheel_speed_max: 50.0
+      steering_realign_threshold: 1.0
+      steering_smoothness_weight: 1.0
+      steering_saturation_weight: 8.0
+      steering_realign_weight: 15.0
+      enable_steering_flip: true
+      adaptive_sampling: true
+      safety_vy_scale: 0.25
+      # MPPI-H 3D/4D switching sampling space
+      mode_switching_enabled: true
+      dist_error_threshold: 0.5
+      yaw_error_threshold: 0.5
+      steer_std: 0.3                    # 4D-core steering-angle sampling std [rad]
+      drive_vel_std: 0.3               # 4D-core wheel-speed sampling std [m/s]
+      # [3] DRA-MPPI risk-aware costs
+      risk_weight: 20.0
+      cp_threshold: 0.9
+      risk_cost_threshold: 200.0        # only near-inscribed cells = risk (lets it thread narrow gaps)
+      collision_cost: 1000.0
+      # [4] PA-MPPI smoothness / progress
+      du_weight: 0.5
+      action_weight: 0.0
+      progress_weight: 5.0
+      # classic critics
+      goal_weight: 5.0
+      goal_angle_weight: 3.0
+      goal_angle_threshold: 0.5
+      # near-goal convergence: strong goal pull + relax forward/twirl + speed cap
+      goal_reach_threshold: 1.2
+      goal_approach_speed: 0.3
+      path_align_weight: 2.0
+      obstacle_weight: 1.0
+      prefer_forward_weight: 15.0
+      crab_weight: 10.0
+      twirling_weight: 2.0
+      # heading alignment: turn/arc toward the path; relax forward+twirl when badly
+      # misaligned (goal behind) so it can reverse/arc around (no in-place spin at +/-55deg)
+      heading_weight: 3.0
+      heading_align_threshold: 1.0
       prune_distance: 1.7
       transform_tolerance: 0.1
-      temperature: 0.2
-      gamma: 0.015
-      motion_model: "Omni"
+      consider_unknown_as_obstacle: false
+      # output smoothing (anti-jerk): acceleration limits + low-pass on the twist
+      control_period: 0.05
+      vx_acc_lim: 2.5
+      vy_acc_lim: 2.5
+      wz_acc_lim: 3.2
+      command_smoothing: 0.6
+      # visualization: publishes ~/optimal_path (Path) and ~/trajectories (MarkerArray)
       visualize: true
-      retry_attempt_limit: 1
-      regenerate_noises: false
-      TrajectoryVisualizer:
-        trajectory_step: 5
-        time_step: 3
-      critics: ["ConstraintCritic", "CostCritic", "GoalCritic",
-                "GoalAngleCritic", "PathAlignCritic", "PathFollowCritic",
-                "PathAngleCritic", "PreferForwardCritic", "ObstaclesCritic",
-                "TwirlingCritic"]
-      ConstraintCritic:
-        enabled: true
-        cost_power: 1
-        cost_weight: 4.0
-      GoalCritic:
-        enabled: true
-        cost_power: 1
-        cost_weight: 5.0
-        threshold_to_consider: 1.4
-      GoalAngleCritic:
-        enabled: true
-        cost_power: 1
-        cost_weight: 3.0
-        threshold_to_consider: 0.5
-      PreferForwardCritic:
-        enabled: true
-        cost_power: 1
-        cost_weight: 15.0
-        threshold_to_consider: 0.5
-      ObstaclesCritic:
-        enabled: true
-        cost_power: 1
-        repulsion_weight: 0.1
-        critical_weight: 20.0
-        consider_footprint: true
-        collision_cost: 10000.0
-        collision_margin_distance: 0.1
-        near_goal_distance: 0.5
-        inflation_radius: 0.55
-        cost_scaling_factor: 3.0
-      CostCritic:
-        enabled: true
-        cost_power: 1
-        cost_weight: 2.0
-        critical_cost: 300.0
-        consider_footprint: true
-        collision_cost: 1000000.0
-        near_goal_distance: 1.0
-      PathAlignCritic:
-        enabled: true
-        cost_power: 1
-        cost_weight: 10.0
-        max_path_occupancy_ratio: 0.05
-        trajectory_point_step: 4
-        threshold_to_consider: 0.5
-        offset_from_furthest: 20
-        use_path_orientations: false
-      PathFollowCritic:
-        enabled: true
-        cost_power: 1
-        cost_weight: 5.0
-        offset_from_furthest: 5
-        threshold_to_consider: 1.4
-      PathAngleCritic:
-        enabled: true
-        cost_power: 1
-        cost_weight: 15.0
-        offset_from_furthest: 4
-        threshold_to_consider: 0.5
-        max_angle_to_furthest: 1.0
-        mode: 0
-      TwirlingCritic:
-        enabled: true
-        twirling_cost_power: 1
-        twirling_cost_weight: 10.0
+      viz_trajectories: 30
 
 local_costmap:
   local_costmap:

@@ -1,0 +1,8 @@
+<library path="swerve_mppi_controller">
+  <class type="swerve_mppi_controller::SwerveMPPIController" base_class_type="nav2_core::Controller">
+    <description>
+      Self-contained MPPI controller for holonomic swerve-drive robots.
+      Independent of nav2_mppi_controller.
+    </description>
+  </class>
+</library>

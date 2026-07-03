@@ -472,5 +472,119 @@
       </link>
     </model>
 
+    <!-- Bollards ahead of the robot (+x is robot front), in a row along the y-axis
+         (perpendicular to the robot's path) at x = 3.5, forming a gate to pass through.
+         Mesh: vendored locally (models/construction_barrel, from Gazebo Fuel "Construction
+         Barrel") and referenced by RELATIVE path so its textures load reliably; a direct
+         Fuel https:// mesh URI renders untextured (gray).
+         Native (scale 1, unit=inch): height 1.5500 m, diameter 1.0199 m.
+         Non-uniform scale: x=y=0.098 -> diameter ~0.10 m (slim, real-bollard-like);
+         z sets height (wider gap -> taller), kept low for real bollards:
+           barrel_1 z 0.387 -> h 0.60 m
+           barrel_2 z 0.452 -> h 0.70 m
+           barrel_3 z 0.516 -> h 0.80 m
+           barrel_4 z 0.581 -> h 0.90 m
+         Texture is forced via SDF material/pbr/albedo_map: gz-sim Fortress (OGRE2) does not
+         reliably apply the .dae embedded COLLADA texture, so the mesh otherwise renders gray.
+         Radius ~0.05 m for all; y positions set so the SURFACE-TO-SURFACE opening between
+         consecutive barrels is exactly 0.9 / 1.0 / 1.1 m: d(i,i+1) = gap + r_i + r_{i+1}.
+         Shifted north (barrel_1 at y=-1.30) to clear shelf_n2 (north edge y=-1.62).
+         Barrel base is at local z = 0, so pose z = 0 (sits on the ground). -->
+    <model name="bollard_1">
+      <pose>3.5 -1.300 0 0 0 0</pose>
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><mesh><scale>0.098 0.098 0.387</scale><uri>models/construction_barrel/meshes/construction_barrel.dae</uri></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><scale>0.098 0.098 0.387</scale><uri>models/construction_barrel/meshes/construction_barrel.dae</uri></mesh></geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>models/construction_barrel/materials/textures/Construction_Barrel_Diffuse.png</albedo_map>
+                <metalness>0.0</metalness>
+                <roughness>0.9</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="bollard_2">
+      <pose>3.5 -0.300 0 0 0 0</pose>
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><mesh><scale>0.098 0.098 0.452</scale><uri>models/construction_barrel/meshes/construction_barrel.dae</uri></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><scale>0.098 0.098 0.452</scale><uri>models/construction_barrel/meshes/construction_barrel.dae</uri></mesh></geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>models/construction_barrel/materials/textures/Construction_Barrel_Diffuse.png</albedo_map>
+                <metalness>0.0</metalness>
+                <roughness>0.9</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="bollard_3">
+      <pose>3.5 0.800 0 0 0 0</pose>
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><mesh><scale>0.098 0.098 0.516</scale><uri>models/construction_barrel/meshes/construction_barrel.dae</uri></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><scale>0.098 0.098 0.516</scale><uri>models/construction_barrel/meshes/construction_barrel.dae</uri></mesh></geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>models/construction_barrel/materials/textures/Construction_Barrel_Diffuse.png</albedo_map>
+                <metalness>0.0</metalness>
+                <roughness>0.9</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="bollard_4">
+      <pose>3.5 2.000 0 0 0 0</pose>
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><mesh><scale>0.098 0.098 0.581</scale><uri>models/construction_barrel/meshes/construction_barrel.dae</uri></mesh></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><mesh><scale>0.098 0.098 0.581</scale><uri>models/construction_barrel/meshes/construction_barrel.dae</uri></mesh></geometry>
+          <material>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.2 0.2 0.2 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>models/construction_barrel/materials/textures/Construction_Barrel_Diffuse.png</albedo_map>
+                <metalness>0.0</metalness>
+                <roughness>0.9</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
   </world>
 </sdf>
