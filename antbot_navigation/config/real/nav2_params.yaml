@@ -24,11 +24,16 @@ planner_server:
   ros__parameters:
     expected_planner_frequency: 20.0
     planner_plugins: ["GridBased"]
+    # Global planner: StraightLine (nav2_straightline_planner), replaces NavFn.
+    # Plugin id kept as "GridBased" so the behavior trees need no change.
+    # Previous NavFn config:
+    #   plugin: "nav2_navfn_planner/NavfnPlanner"
+    #   tolerance: 0.5
+    #   use_astar: true
+    #   allow_unknown: true
     GridBased:
-      plugin: "nav2_navfn_planner/NavfnPlanner"
-      tolerance: 0.5
-      use_astar: true
-      allow_unknown: true
+      plugin: "nav2_straightline_planner/StraightLine"
+      interpolation_resolution: 0.1
 
 controller_server:
   ros__parameters:
