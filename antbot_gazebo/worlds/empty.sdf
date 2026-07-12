@@ -2,6 +2,8 @@
 
 <sdf version="1.8">
   <world name="default_world">
+    <!-- Match imuGravity in lio-sam params.yaml (default is 9.8). -->
+    <gravity>0 0 -9.80511</gravity>
     <physics name="1ms" type="ignored">
       <max_step_size>0.001</max_step_size>
       <real_time_factor>1.0</real_time_factor>
@@ -27,17 +29,20 @@
       </attenuation>
     </light>
 
+    <!-- Ground: thin box instead of a plane. The ogre2 GPU lidar does not
+         intersect plane geometry, so a plane floor returns no ground points. -->
     <model name="ground_plane">
       <static>true</static>
       <link name="link">
+        <pose>0 0 -0.05 0 0 0</pose>
         <collision name="collision">
           <geometry>
-            <plane><normal>0 0 1</normal><size>100 100</size></plane>
+            <box><size>100 100 0.1</size></box>
           </geometry>
         </collision>
         <visual name="visual">
           <geometry>
-            <plane><normal>0 0 1</normal><size>100 100</size></plane>
+            <box><size>100 100 0.1</size></box>
           </geometry>
           <material>
             <ambient>0.8 0.8 0.8 1</ambient>

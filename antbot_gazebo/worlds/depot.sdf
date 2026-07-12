@@ -4,6 +4,9 @@
      recreates the geometry from the pre-built occupancy grid map. -->
 <sdf version="1.6">
   <world name="depot">
+    <!-- Match imuGravity in lio-sam params.yaml; the default 9.8 leaves a
+         constant 0.005 m/s^2 residual in IMU preintegration. -->
+    <gravity>0 0 -9.80511</gravity>
     <scene>
       <grid>false</grid>
     </scene>
@@ -49,23 +52,21 @@
       <direction>-0.5 0.1 -0.9</direction>
     </light>
 
-    <!-- Ground plane -->
+    <!-- Ground: thin box instead of a plane. The ogre2 GPU lidar does not
+         intersect plane geometry, so a plane floor returns no ground points
+         (breaks z observability for lidar SLAM). Box top surface is at z=0. -->
     <model name="ground_plane">
       <static>true</static>
       <link name="link">
+        <pose>0 0 -0.05 0 0 0</pose>
         <collision name="collision">
           <geometry>
-            <plane>
-              <normal>0.0 0.0 1.0</normal>
-            </plane>
+            <box><size>100 100 0.1</size></box>
           </geometry>
         </collision>
         <visual name="visual">
           <geometry>
-            <plane>
-              <normal>0.0 0.0 1.0</normal>
-              <size>40 20</size>
-            </plane>
+            <box><size>40 20 0.1</size></box>
           </geometry>
           <material>
             <ambient>0.6 0.6 0.6 1</ambient>

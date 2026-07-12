@@ -149,11 +149,15 @@ def generate_launch_description():
         arguments=[
             '/scan_0@sensor_msgs/msg/LaserScan[ignition.msgs.LaserScan',
             '/scan_1@sensor_msgs/msg/LaserScan[ignition.msgs.LaserScan',
+            '/lidar_3d/points@sensor_msgs/msg/PointCloud2[ignition.msgs.PointCloudPacked',
+            '/lidar_3d/imu@sensor_msgs/msg/Imu[ignition.msgs.IMU',
             '/imu@sensor_msgs/msg/Imu[ignition.msgs.IMU',
             '/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock',
         ],
         remappings=[
             ('/imu', '/imu/data'),
+            ('/lidar_3d/points', '/lidar_3d_points'),
+            ('/lidar_3d/imu', '/vanjee_lidar_imu_packets'),
         ],
         output='screen')
 

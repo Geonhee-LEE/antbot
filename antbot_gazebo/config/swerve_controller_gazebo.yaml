@@ -48,7 +48,7 @@ antbot_swerve_controller:
     odom_solver_method: "svd"
 
     enable_direct_joint_commands: false
-    enable_odom_tf: true
+    enable_odom_tf: false
     base_frame_id: "base_link"
     odom_frame_id: "odom"
 

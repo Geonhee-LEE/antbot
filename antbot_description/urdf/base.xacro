@@ -3,19 +3,42 @@
   ANTBot base link definition with body mesh.
 -->
 <robot name="base" xmlns:xacro="http://ros.org/wiki/xacro">
-  <xacro:macro name="Base">
+  <!-- mesh options (visuals occlude the simulated gpu_lidar; Gazebo Fortress
+       cannot hide a visual from sensors only):
+         'base_link.stl'     - full real body mesh (default, real robot)
+         'base_link_sim.stl' - body mesh with lidar head/antenna trimmed
+         'box'               - simple placeholder below the lidar's view
+         'none'              - no body visual (simulation default) -->
+  <xacro:macro name="Base" params="mesh:='base_link.stl'">
     <link name="base_link">
       <inertial>
         <mass value="50.0"/>
         <inertia ixx="5.0" ixy="0" ixz="0" iyy="5.0" iyz="0" izz="8.0"/>
       </inertial>
-      <visual>
-        <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://antbot_description/meshes/base_link.stl" scale="0.001 0.001 0.001"/>
-        </geometry>
-        <material name="white"/>
-      </visual>
+      <xacro:unless value="${mesh == 'none'}">
+        <xacro:if value="${mesh == 'box'}">
+          <!-- Top capped at 0.45 m: the 3D lidar sits at 0.725 m pitched
+               10 deg forward, so its steepest rearward beam (-20.7 deg)
+               clears the rear roof edge only if the top stays below ~0.48 m.
+               This keeps the placeholder fully out of the lidar's view. -->
+          <visual>
+            <origin xyz="0 0 0.275" rpy="0 0 0"/>
+            <geometry>
+              <box size="0.85 0.52 0.35"/>
+            </geometry>
+            <material name="white"/>
+          </visual>
+        </xacro:if>
+        <xacro:unless value="${mesh == 'box'}">
+          <visual>
+            <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+            <geometry>
+              <mesh filename="package://antbot_description/meshes/${mesh}" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="white"/>
+          </visual>
+        </xacro:unless>
+      </xacro:unless>
     </link>
 
     <material name="white">

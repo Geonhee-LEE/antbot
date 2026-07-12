@@ -17,8 +17,13 @@
   <xacro:property name="steering_height" value="0.120"/>
   <xacro:property name="wheel_offset" value="${(wheelbase_width - steering_width)/2}"/>
 
-  <!-- Base body -->
-  <xacro:Base/>
+  <!-- Base body: no visual in simulation. The body mesh occludes the
+       simulated 3D gpu_lidar, and Gazebo Fortress cannot hide a visual from
+       sensors only. To restore a body visual, replace mesh="none" with:
+         mesh="base_link_sim.stl" : body mesh, lidar head/antenna trimmed
+         mesh="box"               : simple placeholder below the lidar FOV
+         mesh="base_link.stl"     : full real mesh (blinds the 3D lidar!) -->
+  <xacro:Base mesh="none"/>
 
   <!-- 4 swerve wheels -->
   <xacro:SwerveWheelLeft position_name="front_left"

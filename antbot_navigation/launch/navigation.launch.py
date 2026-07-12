@@ -76,13 +76,16 @@ def _resolve_map_and_launch(context, *args, **kwargs):
                 'output_topic': '/scan_0_fixed',
             }])
 
-    # Include localization launch (EKF, map_server, AMCL, disable_odom_tf)
+    # Include localization launch
+    # (map_server + AMCL for localization:=2d, map_server + LIO-SAM for 3d)
+    localization_value = LaunchConfiguration('localization').perform(context)
     localization_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_dir, 'launch', 'localization.launch.py')),
         launch_arguments={
             'mode': mode,
             'map': map_yaml,
+            'localization': localization_value,
         }.items())
 
     # Resolve config paths based on mode
@@ -174,9 +177,17 @@ def generate_launch_description():
         default_value='',
         description='Full path to map YAML file (overrides world argument)')
 
+    localization_arg = DeclareLaunchArgument(
+        'localization',
+        default_value='2d',
+        choices=['2d', '3d'],
+        description='Localization source: 2d (AMCL, /scan_0) or '
+                    '3d (LIO-SAM global localization, 3D lidar + IMU)')
+
     return LaunchDescription([
         mode_arg,
         world_arg,
         map_arg,
+        localization_arg,
         OpaqueFunction(function=_resolve_map_and_launch),
     ])
